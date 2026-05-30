@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Desafio Emagrecer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,Arial,sans-serif;background:#0f1724;color:#e6eef8;display:flex;justify-content:center;padding:30px 16px}
+  .card{background:#071024;padding:24px;border-radius:16px;max-width:520px;width:100%;box-shadow:0 4px 32px #000a}
+  h1{font-size:22px;margin-bottom:6px}
+  .subtitle{font-size:13px;color:#6b8aad;margin-bottom:18px}
+  label{display:block;margin-top:12px;font-size:12px;color:#7fa3c6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #22344a;background:#071a2b;color:#e6eef8;font-size:14px}
+  input:focus{outline:2px solid #1a6fa8;border-color:transparent}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .btn-row{display:flex;gap:8px;margin-top:14px}
+  .btn{padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:0.15s}
+  .btn-primary{background:#1565c0;color:#fff;flex:1}
+  .btn-primary:hover{background:#1976d2}
+  .btn-primary:disabled{background:#4a6a8a;cursor:not-allowed}
+  .btn-sec{background:#0b3a52;border:1px solid #0f5a7a;color:#e6eef8;cursor:pointer;flex:1}
+  .btn-sec:hover{background:#0f4f6e}
+
+  .progress-box{margin-top:18px;background:#021226;border-radius:12px;padding:16px;display:none}
+  .progress-title{font-size:13px;color:#9fb2d8;margin-bottom:12px}
+  .weights-display{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+  .weight-start{color:#6b8aad}
+  .weight-current{color:#e6eef8;font-weight:600}
+  .progress-bar-bg{background:#0a1f35;border-radius:99px;height:16px;overflow:hidden}
+  .progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#1565c0,#43e97b);transition:width 0.6s}
+  .todo{font-size:12px;color:#4a6a8a;margin-top:6px;text-align:right}
+  .progress-msg{margin-top:12px;font-size:15px;font-weight:700;color:#bfe7c7;text-align:center;line-height:1.4}
+
+  .history-wrap{margin-top:18px}
+  .history-title{font-size:12px;color:#7fa3c6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .history{background:#021226;border-radius:10px;max-height:260px;overflow-y:auto}
+  .item-header{display:flex;justify-content:space-between;padding:8px 12px;font-size:11px;color:#4a6a8a;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #09263a}
+  .item{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #09263a;font-size:13px}
+  .item:last-child{border-bottom:none}
+  .item-left{display:flex;gap:20px;align-items:center}
+  .item-date{color:#7fa3c6;font-weight:600;min-width:70px}
+  .item-peso{color:#e6eef8}
+  .item-perda{font-weight:600;min-width:80px;text-align:right}
+  .perda-ok{color:#43e97b}
+  .perda-nok{color:#f36b6b}
+  .item-saved{font-size:11px;color:#4a6a8a;text-align:right;min-width:90px}
+  .empty{padding:16px;text-align:center;color:#4a6a8a;font-size:13px}
+  .note{margin-top:10px;font-size:11px;color:#4a6a8a;text-align:center}
+  .success{color:#43e97b;font-size:12px;margin-top:8px;text-align:center}
+  .error{color:#f36b6b;font-size:12px;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏃 Desafio Emagrecer</h1>
+  <p class="subtitle">Meta: perder 1 kg por semana</p>
+
+  <label>Seu nome ou e-mail</label>
+  <input id="userId" placeholder="ex: joao@email.com" />
+
+  <label>Data</label>
+  <input id="date" type="date" />
+
+  <div class="row">
+    <div>
+      <label>Peso atual (kg)</label>
+      <input id="weight" type="number" step="0.1" placeholder="ex: 85,0" />
+    </div>
+    <div>
+      <label>Perda esta semana (kg)</label>
+      <input id="loss" type="number" step="0.1" placeholder="ex: 1,0" />
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="sendBtn">💾 Enviar</button>
+    <button class="btn btn-sec" id="loadBtn">📂 Histórico</button>
+    <button class="btn btn-sec" id="exportBtn">📤 CSV</button>
+  </div>
+  <div id="statusMsg"></div>
+
+  <div class="progress-box" id="progressBox">
+    <div class="progress-title">📊 Seu Progresso</div>
+    <div class="weights-display">
+      <span class="weight-start" id="progStart"></span>
+      <span class="weight-current" id="progCurrent"></span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="todo" id="progressTodo"></div>
+    <div class="progress-msg" id="progressMsg"></div>
+  </div>
+
+  <div class="history-wrap">
+    <div class="history-title">Seus registros</div>
+    <div class="history" id="history">
+      <div class="empty">Nenhum registro carregado. Clique em "Histórico"</div>
+    </div>
+    <div class="note">⚠️ Dados salvos no Google Sheets. Backup automático!</div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycby7VHuKkq92y2QNTz-sUmkfOiOucHKAyGS20MgGz4WFZ7NDqPXzHorTkzcRXAQKeTb7cQ/exec';
+const KEY = 'desafio_emagrecer_local';
+
+document.getElementById('date').value = new Date().toISOString().slice(0,10);
+
+function showStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = type === 'success' ? 'success' : 'error';
+}
+
+document.getElementById('sendBtn').onclick = async () => {
+  const userId = document.getElementById('userId').value.trim() || 'anon';
+  const date = document.getElementById('date').value;
+  const weight = document.getElementById('weight').value;
+  const loss = document.getElementById('loss').value;
+
+  if (!date || !weight) { showStatus('Preencha data e peso!', 'error'); return; }
+  if (parseFloat(weight) < 20 || parseFloat(weight) > 400) { showStatus('Peso inválido!', 'error'); return; }
+  if (loss && parseFloat(loss) < 0) { showStatus('Perda não pode ser negativa!', 'error'); return; }
+
+  const record = { 
+    nome: userId,
+    data: date,
+    peso: String(weight),
+    perda: String(loss),
+    salvar: new Date().toISOString() 
+  };
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    });
+
+    const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+    arr.push(record);
+    localStorage.setItem(KEY, JSON.stringify(arr));
+
+    showStatus('✅ Enviado para o Google Sheets!', 'success');
+    loadHistory(userId);
+  } catch (err) {
+    showStatus('⚠️ Falha no envio. Veja a URL do Apps Script.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Enviar';
+  }
+};
+
+document.getElementById('loadBtn').onclick = () => {
+  loadHistory(document.getElementById('userId').value.trim() || 'anon');
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+  if (!arr.length) { showStatus('Nenhum registro para exportar!', 'error'); return; }
+
+  const headers = ['nome','data','peso','perda','salvar'];
+  const csv = headers.join(',') + '
+' +
+    arr.map(r => headers.map(h => `"${(r[h]||'').replace(/"/g,'""')}"`).join(',')).join('
+');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'desafio_emagrecer_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+};
+
+function loadHistory(userId) {
+  const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const filtered = arr.filter(r => r.nome === userId);
+
+  if (!filtered.length) {
+    document.getElementById('history').innerHTML = '<div class="empty">Nenhum registro encontrado.</div>';
+    document.getElementById('progressBox').style.display = 'none';
+    return;
+  }
+
+  filtered.sort((a, b) => a.data < b.data ? 1 : -1);
+
+  const cont = document.getElementById('history');
+  cont.innerHTML = '';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'item-header';
+  hdr.innerHTML = '<span style="display:flex;gap:20px"><span>Data</span><span>Peso</span></span><span>Perda</span><span>Salvo</span>';
+  cont.appendChild(hdr);
+
+  filtered.forEach(r => {
+    const perdaNum = parseFloat(r.perda || 0) || 0;
+    const perdaOk = perdaNum >= 1;
+
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `
+      <div class="item-left">
+        <span class="item-date">${formatDate(r.data)}</span>
+        <span class="item-peso">${parseFloat(r.peso).toFixed(1)} kg</span>
+      </div>
+      <span class="item-perda ${perdaOk ? 'perda-ok' : 'perda-nok'}">
+        ${perdaNum > 0 ? '-' + perdaNum.toFixed(1) + ' kg' : '—'}
+      </span>
+      <span class="item-saved">${formatSaved(r.salvar)}</span>
+    `;
+    cont.appendChild(item);
+  });
+
+  const pesoInicial = parseFloat(filtered[filtered.length - 1].peso);
+  const pesoAtual = parseFloat(filtered[0].peso);
+  const perdaGeral = pesoInicial - pesoAtual;
+  const meta = pesoInicial * 0.10;
+  const pct = Math.min(100, Math.max(0, (perdaGeral / meta) * 100));
+
+  document.getElementById('progressBox').style.display = 'block';
+  document.getElementById('progStart').textContent = `${pesoInicial.toFixed(1)} kg (início)`;
+  document.getElementById('progCurrent').textContent = `${pesoAtual.toFixed(1)} kg (atual)`;
+  document.getElementById('progressFill').style.width = pct.toFixed(1) + '%';
+
+  if (perdaGeral <= 0) {
+    document.getElementById('progressTodo').textContent = '';
+    document.getElementById('progressMsg').textContent = '💪 Continue firme! Você consegue!';
+  } else {
+    const restante = Math.max(0, meta - perdaGeral);
+    document.getElementById('progressTodo').textContent = `${restante.toFixed(1)} kg para atingir a meta (10%)`;
+    document.getElementById('progressMsg').textContent = `Você perdeu ${perdaGeral.toFixed(1)} kg!`;
+  }
+}
+
+function formatDate(str) {
+  const [y, m, d] = str.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function formatSaved(iso) {
+  const dt = new Date(iso);
+  return dt.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + '<br>' +
+         dt.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+}
+</script>
+</body>
+</html>
